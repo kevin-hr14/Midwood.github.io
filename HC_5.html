@@ -1,0 +1,39 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+in_file  = input('Enter the name of your image file: ')
+out_file = input('Enter the name for your output file: ')
+
+img = plt.imread(in_file)
+result = img.copy()
+
+height = img.shape[0]
+width  = img.shape[1]
+
+top = height // 4
+bottom = height - height// 4
+right = width - width // 4 
+left = width // 4
+
+L = 0.299 * img[:, :, 0] + 0.587 * img[:, :, 1] + 0.114 * img[:, :, 2]
+
+result[:, :, 0] = L
+result[:, :, 1] = L
+result[:, :, 2] = L
+
+factor = 3.0
+center = img[top:bottom, left:right]
+Lc = 0.299 * center[:, :, 0] + 0.587 * center[:, :, 1] + 0.114 * center[:, :, 2]
+
+for j in range(3):
+    result[top:bottom, left:right, j] = np.clip(Lc + factor * (center[:, :, j] - Lc), 0, 1)
+
+thickness = 4
+result[top:top + thickness, left:right, :3] = 0 
+result[bottom - thickness:bottom, left:right, :3] = 0
+result[top:bottom, left:left + thickness, :3] = 0
+result[top:bottom, right - thickness:right, :3] = 0
+
+plt.imshow(result)
+plt.show()
+plt.imsave(out_file,result)
